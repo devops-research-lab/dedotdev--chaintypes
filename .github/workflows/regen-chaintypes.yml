@@ -1,10 +1,4 @@
 name: regenerate chaintypes
-
-on:
-  workflow_dispatch:
-  schedule:
-    - cron: '00 00,12 * * *' # twice a day
-
 jobs:
   regen-chaintypes:
     runs-on: ubuntu-latest
@@ -12,25 +6,32 @@ jobs:
       NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
     strategy:
       matrix:
-        node-version: [18.x]
+        node-version:
+        - 18.x
     steps:
-      - uses: actions/checkout@v4
-        with:
-          token: ${{secrets.GH_PAT_CHAINTYPES}}
-      - name: Setup GH user
-        run: |
-          git config --global user.email "hi@coongcrafts.io"
-          git config --global user.name "debot"
-      - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v3
-        with:
-          node-version: ${{ matrix.node-version }}
-          cache: 'yarn'
-          registry-url: 'https://registry.npmjs.org'
-      - run: yarn install --immutable
-      - name: Generate chaintypes
-        run: yarn gen && yarn build
-      - name: Commit changes && publish release
-        run: |
-          git add -A
-          git diff-index --quiet HEAD || { git commit -m "chore: regenerate chaintypes" && npx lerna publish minor -m "chore(release): publish %s - [skip ci]" --no-private --yes; }
+    - uses: actions/checkout@v4
+      with:
+        token: ${{secrets.GH_PAT_CHAINTYPES}}
+    - name: Setup GH user
+      run: 'git config --global user.email "hi@coongcrafts.io"
+
+        git config --global user.name "debot"
+
+        '
+    - name: Use Node.js ${{ matrix.node-version }}
+      uses: actions/setup-node@v3
+      with:
+        node-version: ${{ matrix.node-version }}
+        cache: yarn
+        registry-url: https://registry.npmjs.org
+    - run: yarn install --immutable
+    - name: Generate chaintypes
+      run: yarn gen && yarn build
+    - name: Commit changes && publish release
+      run: 'git add -A
+
+        git diff-index --quiet HEAD || { git commit -m "chore: regenerate chaintypes" && npx lerna publish minor -m "chore(release): publish %s - [skip ci]" --no-private --yes; }
+
+        '
+'on':
+  workflow_dispatch: null
